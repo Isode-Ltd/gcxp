@@ -98,6 +98,12 @@ BOOST_AUTO_TEST_CASE(type) {
     out << Gcxp::Message::Type::response;
     BOOST_CHECK_EQUAL(out.str(), "Response");
     out.str("");
+    out << Gcxp::Message::Type::healthcheck;
+    BOOST_CHECK_EQUAL(out.str(), "Healthcheck");
+    out.str("");
+    out << static_cast<Gcxp::Message::Type>(5);
+    BOOST_CHECK_EQUAL(out.str(), "Unknown(5)");
+    out.str("");
     out << static_cast<Gcxp::Message::Type>(-1);
     BOOST_CHECK_EQUAL(out.str(), "Unknown(-1)");
 }
