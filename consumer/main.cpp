@@ -82,22 +82,37 @@ private:
         }
 
         if (msg_.type == Gcxp::Message::Type::healthcheck) {
-            std::cout << "Received healthcheck message\n";
+            handleHealthcheckMessage();
         } else {
-            std::cout << "id=" << Gcxp::Message::idToString(msg_.id)
-                      << " payload=" << std::string(msg_.payload.data(), msg_.payload.size()) << "\n";
-
-            if (respond) {
-                Gcxp::Message rsp;
-                rsp.id = std::move(msg_.id);
-                rsp.type = Gcxp::Message::Type::response;
-                rsp.accepted = true;
-                write(rsp);
-            }
+            handleRequestMessage();
         }
 
         msg_ = Gcxp::Message();
         stream_.asyncRead(msg_, [this, self](const boost::system::error_code& e) { handleRead(e); });
+    }
+
+    void handleHealthcheckMessage() {
+        std::cout << "Received healthcheck message.  Preparing response...\n";
+        // TODO add healthcheck flag
+        Gcxp::Message rsp;
+        rsp.id = std::move(msg_.id);
+        rsp.type = Gcxp::Message::Type::healthcheck;
+        rsp.setHealthcheckType(Gcxp::Message::HealthcheckType::response);
+        write(rsp);
+        std::cout << "Sent healthcheck response.\n";
+    }
+
+    void handleRequestMessage() {
+        std::cout << "id=" << Gcxp::Message::idToString(msg_.id)
+                  << " payload=" << std::string(msg_.payload.data(), msg_.payload.size()) << "\n";
+
+        if (respond) {
+            Gcxp::Message rsp;
+            rsp.id = std::move(msg_.id);
+            rsp.type = Gcxp::Message::Type::response;
+            rsp.accepted = true;
+            write(rsp);
+        }
     }
 
     void handleWrite(const boost::system::error_code& e) {
