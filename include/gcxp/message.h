@@ -92,6 +92,9 @@ inline std::ostream& operator<<(std::ostream& out, Message::Type type) {
     case Message::Type::response:
         out << "Response";
         break;
+    case Message::Type::healthcheck:
+        out << "Healthcheck";
+        break;
     default:
         out << "Unknown(" << static_cast<std::underlying_type<Message::Type>::type>(type) << ")";
         break;
