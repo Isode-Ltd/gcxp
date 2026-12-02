@@ -22,6 +22,7 @@
 
 namespace Consumer {
 bool respond = true;
+bool healthcheckRespond = true;
 
 class Connection : public std::enable_shared_from_this<Connection> {
 public:
@@ -93,13 +94,14 @@ private:
 
     void handleHealthcheckMessage() {
         std::cout << "Received healthcheck message.  Preparing response...\n";
-        // TODO add healthcheck flag
-        Gcxp::Message rsp;
-        rsp.id = std::move(msg_.id);
-        rsp.type = Gcxp::Message::Type::healthcheck;
-        rsp.setHealthcheckType(Gcxp::Message::HealthcheckType::response);
-        write(rsp);
-        std::cout << "Sent healthcheck response.\n";
+        if (healthcheckRespond) {
+            Gcxp::Message rsp;
+            rsp.id = std::move(msg_.id);
+            rsp.type = Gcxp::Message::Type::healthcheck;
+            rsp.setHealthcheckType(Gcxp::Message::HealthcheckType::response);
+            write(rsp);
+            std::cout << "Sent healthcheck response.\n";
+        }
     }
 
     void handleRequestMessage() {
@@ -182,7 +184,13 @@ int main(int argc, char* argv[]) {
                 Consumer::respond = false;
                 argc--;
                 argv++;
-            } else {
+            } 
+            else if (std::string(argv[0]) == std::string("-nh")) {
+                Consumer::healthcheckRespond = false;
+                argc--;
+                argv++;
+            }
+            else {
                 print_usage();
                 return EXIT_FAILURE;
             }
