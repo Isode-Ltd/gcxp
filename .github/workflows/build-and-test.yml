@@ -10,6 +10,7 @@ jobs:
     - name: Install Required Libraries And Tools
       # Requires cmake, Ninja and boost librarires
       run: |
+        sudo apt update
         sudo apt install cmake ninja-build libboost-all-dev -y 
     
     - name: Checkout Repository
