@@ -22,6 +22,8 @@
 
 namespace Consumer {
 bool respond = true;
+// Flag to control whether to respond to healthcheck messages, useful for testing.
+bool healthcheckRespond = true;
 
 class Connection : public std::enable_shared_from_this<Connection> {
 public:
@@ -81,6 +83,31 @@ private:
             return;
         }
 
+        if (msg_.type == Gcxp::Message::Type::healthcheck) {
+            handleHealthcheckMessage();
+        } else {
+            handleRequestMessage();
+        }
+
+        msg_ = Gcxp::Message();
+        stream_.asyncRead(msg_, [this, self](const boost::system::error_code& e) { handleRead(e); });
+    }
+
+    void handleHealthcheckMessage() {
+        std::cout << "Received healthcheck message.";
+        if (healthcheckRespond) {
+            std::cout << " Preparing healthcheck response..." << std::endl;
+            Gcxp::Message rsp;
+            rsp.id = std::move(msg_.id);
+            rsp.type = Gcxp::Message::Type::healthcheck;
+            rsp.setHealthcheckType(Gcxp::Message::HealthcheckType::response);
+            write(rsp);
+            std::cout << "Sent healthcheck response.";
+        }
+        std::cout << std::endl;
+    }
+
+    void handleRequestMessage() {
         std::cout << "id=" << Gcxp::Message::idToString(msg_.id)
                   << " payload=" << std::string(msg_.payload.data(), msg_.payload.size()) << "\n";
 
@@ -89,12 +116,8 @@ private:
             rsp.id = std::move(msg_.id);
             rsp.type = Gcxp::Message::Type::response;
             rsp.accepted = true;
-            rsp.payload = std::move(msg_.payload);
             write(rsp);
         }
-
-        msg_ = Gcxp::Message();
-        stream_.asyncRead(msg_, [this, self](const boost::system::error_code& e) { handleRead(e); });
     }
 
     void handleWrite(const boost::system::error_code& e) {
@@ -159,12 +182,18 @@ int main(int argc, char* argv[]) {
         argc--;
         argv++;
 
-        while (argc > 0 && boost::algorithm::starts_with(argv[0],"-")) {
+        while (argc > 0 && boost::algorithm::starts_with(argv[0], "-")) {
             if (std::string(argv[0]) == std::string("-r")) {
                 Consumer::respond = false;
                 argc--;
                 argv++;
-            } else {
+            } 
+            else if (std::string(argv[0]) == std::string("-nh")) {
+                Consumer::healthcheckRespond = false;
+                argc--;
+                argv++;
+            }
+            else {
                 print_usage();
                 return EXIT_FAILURE;
             }
