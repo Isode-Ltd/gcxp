@@ -22,6 +22,7 @@
 
 namespace Consumer {
 bool respond = true;
+// Flag to control whether to respond to healthcheck messages, useful for testing.
 bool healthcheckRespond = true;
 
 class Connection : public std::enable_shared_from_this<Connection> {
