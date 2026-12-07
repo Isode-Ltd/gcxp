@@ -81,7 +81,13 @@ private:
             return;
         }
 
-        if (msg_.type != Gcxp::Message::Type::response) {
+        if (msg_.type == Gcxp::Message::Type::healthcheck && msg_.getHealthcheckType() == Gcxp::Message::HealthcheckType::error) {
+            std::cout << "Healthcheck error received.  Shutting down.\n";
+            status(Status::Terminating);
+            stop();
+            return;
+        }
+        else if (msg_.type != Gcxp::Message::Type::response) {
             std::cout << "Type: " << msg_.type << "\n";
         } else {
             std::cout << "Accepted: " << std::boolalpha << msg_.accepted << std::noboolalpha << "\n";
