@@ -93,15 +93,17 @@ private:
     }
 
     void handleHealthcheckMessage() {
-        std::cout << "Received healthcheck message.  Preparing response...\n";
+        std::cout << "Received healthcheck message.";
         if (healthcheckRespond) {
+            std::cout << " Preparing healthcheck response..." << std::endl;
             Gcxp::Message rsp;
             rsp.id = std::move(msg_.id);
             rsp.type = Gcxp::Message::Type::healthcheck;
             rsp.setHealthcheckType(Gcxp::Message::HealthcheckType::response);
             write(rsp);
-            std::cout << "Sent healthcheck response.\n";
+            std::cout << "Sent healthcheck response.";
         }
+        std::cout << std::endl;
     }
 
     void handleRequestMessage() {
