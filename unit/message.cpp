@@ -98,6 +98,12 @@ BOOST_AUTO_TEST_CASE(type) {
     out << Gcxp::Message::Type::response;
     BOOST_CHECK_EQUAL(out.str(), "Response");
     out.str("");
+    out << Gcxp::Message::Type::healthcheck;
+    BOOST_CHECK_EQUAL(out.str(), "Healthcheck");
+    out.str("");
+    out << static_cast<Gcxp::Message::Type>(5);
+    BOOST_CHECK_EQUAL(out.str(), "Unknown(5)");
+    out.str("");
     out << static_cast<Gcxp::Message::Type>(-1);
     BOOST_CHECK_EQUAL(out.str(), "Unknown(-1)");
 }
@@ -171,6 +177,33 @@ BOOST_AUTO_TEST_CASE(operatorOut) {
         std::ostringstream out;
         out << m;
         BOOST_CHECK_EQUAL(out.str(), "RSP A:T I:00000002");
+    });
+    BOOST_CHECK_NO_THROW({
+        Gcxp::Message m;
+        m.type = Gcxp::Message::Type::healthcheck;
+        m.id = Gcxp::Message::constructId(std::uint32_t(3));
+        std::ostringstream out;
+        m.setHealthcheckType(Gcxp::Message::HealthcheckType::check);
+        out << m;
+        BOOST_CHECK_EQUAL(out.str(), "HCQ CHECK I:00000003 P:63");
+    });
+    BOOST_CHECK_NO_THROW({
+        Gcxp::Message m;
+        m.type = Gcxp::Message::Type::healthcheck;
+        m.id = Gcxp::Message::constructId(std::uint32_t(3));
+        std::ostringstream out;
+        m.setHealthcheckType(Gcxp::Message::HealthcheckType::response);
+        out << m;
+        BOOST_CHECK_EQUAL(out.str(), "HCQ RESP I:00000003 P:72");
+    });
+    BOOST_CHECK_NO_THROW({
+        Gcxp::Message m;
+        m.type = Gcxp::Message::Type::healthcheck;
+        m.id = Gcxp::Message::constructId(std::uint32_t(3));
+        std::ostringstream out;
+        m.setHealthcheckType(Gcxp::Message::HealthcheckType::error);
+        out << m;
+        BOOST_CHECK_EQUAL(out.str(), "HCQ ERR I:00000003 P:65");
     });
 }
 
