@@ -102,6 +102,24 @@ inline std::ostream& operator<<(std::ostream& out, Message::Type type) {
     return out;
 }
 
+inline std::ostream& operator<<(std::ostream& out, Message::HealthcheckType type) {
+    switch (type) {
+    case Message::HealthcheckType::check:
+        out << "CHECK";
+        break;
+    case Message::HealthcheckType::response:
+        out << "RESP";
+        break;
+    case Message::HealthcheckType::error:
+        out << "ERR";
+        break;
+    default:
+        out << "UNKNOWN";
+        break;
+    }
+    return out;
+}
+
 inline std::ostream& operator<<(std::ostream& out, const Message& m) {
     switch (m.type) {
     case Message::Type::request:
@@ -114,20 +132,7 @@ inline std::ostream& operator<<(std::ostream& out, const Message& m) {
     case Message::Type::healthcheck:
         out << "HCQ ";
         if (!m.payload.empty()) {
-            switch (m.getHealthcheckType()) {
-            case Message::HealthcheckType::check:
-                out << "CHECK";
-                break;
-            case Message::HealthcheckType::response:
-                out << "RESP";
-                break;
-            case Message::HealthcheckType::error:
-                out << "ERR";
-                break;
-            default:
-                out << "UNKNOWN";
-                break;
-            }
+            out << m.getHealthcheckType();
         }
         break;
     default:

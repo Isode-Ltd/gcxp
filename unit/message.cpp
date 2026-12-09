@@ -108,6 +108,24 @@ BOOST_AUTO_TEST_CASE(type) {
     BOOST_CHECK_EQUAL(out.str(), "Unknown(-1)");
 }
 
+BOOST_AUTO_TEST_CASE(healthcheckType) {
+    std::ostringstream out;
+    out << Gcxp::Message::HealthcheckType::check;
+    BOOST_CHECK_EQUAL(out.str(), "CHECK");
+    out.str("");
+    out << Gcxp::Message::HealthcheckType::response;
+    BOOST_CHECK_EQUAL(out.str(), "RESP");
+    out.str("");
+    out << Gcxp::Message::HealthcheckType::error;
+    BOOST_CHECK_EQUAL(out.str(), "ERR");
+    out.str("");
+    out << static_cast<Gcxp::Message::HealthcheckType>(-1);
+    BOOST_CHECK_EQUAL(out.str(), "UNKNOWN");
+    out.str("");
+    out << static_cast<Gcxp::Message::HealthcheckType>(5);
+    BOOST_CHECK_EQUAL(out.str(), "UNKNOWN");
+}
+
 BOOST_AUTO_TEST_CASE(initialization) {
     Gcxp::Message m;
     BOOST_CHECK_EQUAL(m.id.size(), 0u);
