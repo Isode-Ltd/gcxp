@@ -98,7 +98,7 @@ private:
         if (healthcheckRespond) {
             std::cout << " Preparing healthcheck response..." << std::endl;
             Gcxp::Message rsp;
-            rsp.id = std::move(msg_.id);
+            rsp.id = msg_.id;
             rsp.type = Gcxp::Message::Type::healthcheck;
             rsp.setHealthcheckType(Gcxp::Message::HealthcheckType::response);
             write(rsp);
@@ -113,7 +113,7 @@ private:
 
         if (respond) {
             Gcxp::Message rsp;
-            rsp.id = std::move(msg_.id);
+            rsp.id = msg_.id;
             rsp.type = Gcxp::Message::Type::response;
             rsp.accepted = true;
             write(rsp);
