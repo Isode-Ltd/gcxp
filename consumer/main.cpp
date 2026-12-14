@@ -174,7 +174,7 @@ private:
 } // namespace Consumer
 
 void inline print_usage() {
-    std::cerr << "Usage: consumer [-r] [-nh] <peer> <address> <port>\n";
+    std::cerr << "Usage: consumer [-r] [-h] <peer> <address> <port>\n";
 }
 
 int main(int argc, char* argv[]) {
@@ -188,7 +188,7 @@ int main(int argc, char* argv[]) {
                 argc--;
                 argv++;
             } 
-            else if (std::string(argv[0]) == std::string("-nh")) {
+            else if (std::string(argv[0]) == std::string("-h")) {
                 Consumer::healthcheckRespond = false;
                 argc--;
                 argv++;
